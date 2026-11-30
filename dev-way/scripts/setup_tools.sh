@@ -7,6 +7,8 @@
 #   graphify   : uv tool install graphifyy (else pipx / pip --user), then `graphify install --platform claude` (its skill)
 #   rea        : npx -y rea-agents@latest setup --yes --all-detected (REA's own setup: adds mcpServers.rea to ~/.claude.json
 #                and its skill, keeps a backup; MCP tools load in the next session / after a restart)
+#   graph_check: the commit check of the code graph rule (scripts/graph_check.sh) as a PreToolUse hook in ~/.claude/settings.json
+#                (added once, other settings kept, a .bak copy first; takes effect in the next session or after /hooks)
 # Nothing is removed or upgraded; a tool already present is left alone. Each step prints one line.
 DO=1; [ "${1:-}" = "--check" ] && DO=0
 SK="$HOME/.claude/skills"
@@ -42,3 +44,20 @@ elif command -v npx >/dev/null 2>&1; then
   npx -y rea-agents@latest setup --yes --all-detected >/dev/null 2>&1 && say "rea: registered (tools load in the next session)" ||
     say "rea: setup failed (run: npx rea-agents setup)"
 else say "rea: needs Node.js (npx)"; fi
+
+# the commit check (rule 8: "impact check before a multi-file change" was skipped though written down)
+HOOK="sh \"$HOME/.claude/skills/dev-way/scripts/graph_check.sh\""
+SET="$HOME/.claude/settings.json"
+if grep -qs 'graph_check.sh' "$SET"; then say "graph_check hook: ok"
+elif [ $DO = 0 ]; then say "graph_check hook: missing"
+else
+  mkdir -p "$HOME/.claude"; [ -f "$SET" ] && cp "$SET" "$SET.bak"
+  python3 - "$SET" "$HOOK" <<'PY' && say "graph_check hook: added (next session or /hooks)" || say "graph_check hook: settings.json not changed"
+import json, os, sys
+p, cmd = sys.argv[1], sys.argv[2]
+d = json.load(open(p)) if os.path.exists(p) and os.path.getsize(p) else {}
+pre = d.setdefault("hooks", {}).setdefault("PreToolUse", [])
+pre.append({"matcher": "Bash", "hooks": [{"type": "command", "command": cmd}]})
+json.dump(d, open(p, "w"), indent=2, ensure_ascii=False)
+PY
+fi

@@ -44,12 +44,13 @@ Claude Code에서 쓰는 개인 작업 방식 스킬 모음입니다. 지금은 
 | `writing.md` | 답·문서·PR·커밋 문장 (AI 티 빼기) |
 | `design.md` | 화면 디자인 품질 (impeccable 요약) |
 | `binary-analysis.md` | 빌드된 프로그램 분석 (craft-anything / REA) |
-| `knowledge-graph.md` | 코드 그래프 (graphify): 구성이 잡히면 한 번 전체 생성, 이후 갱신(`graphify update`, 약 1분)과 검색만, 명령어로 직접 써서 토큰 절약 |
+| `knowledge-graph.md` | 코드 그래프 (graphify): 구성이 잡히면 한 번 전체 생성, 이후 세션 시작·수정 전 갱신(`graphify update`, 약 1분)과 검색만, 여러 파일 수정 전 `affected` 결과를 기록에 한 줄(커밋 훅이 확인) |
 
 ### 스크립트
 | 스크립트 | 하는 일 |
 |---|---|
-| `setup_tools.sh [--check]` | impeccable·graphify·rea 중 없는 것 설치(`--check`는 상태만) |
+| `setup_tools.sh [--check]` | impeccable·graphify·rea 중 없는 것 설치 + 커밋 검사 훅 등록(`--check`는 상태만) |
+| `graph_check.sh` | 커밋 검사 훅: 코드 그래프가 있는 저장소에서 소스 파일 3개 이상을 바꾼 커밋에 `영향 범위:` 기록이 없으면 멈춤 |
 | `wait_release.sh owner/repo tag [초]` | GitHub 릴리스 결과물이 올라올 때까지 확인 |
 | `xvfb_app.sh N WxH -- 명령`, `x.sh N click/type/key/shot` | 가상 화면에서 앱 실행·조작·캡처 (리눅스) |
 | `render.js in.html out.png 폭 높이` | HTML/SVG 그림 → PNG (Playwright) |

@@ -17,7 +17,7 @@ license: MIT (see NOTICE.md)
 5. **주장에 꼬리표.** 확정(돌려서 봄) / 추정 / 모름을 구분한다. 증거 없는 주장은 가설이다.
 6. **되돌릴 수 있는 일은 묻지 말고 하고, 되돌릴 수 없는 일은 반드시 묻는다.** 강제 푸시, 배포·릴리스, 데이터 삭제, 외부로 보내는 메시지, 비용이 드는 대량 실행은 사용자가 분명히 말했을 때만. UI·동작을 바꾸는 선택은 예시를 보여 주고 고르게 한다.
 7. **기록을 남긴다.** 일 하나 = 커밋 하나 + 변경 기록 한 항목. 사용자 결정과 확정된 사실은 CLAUDE.md에. (`references/memory.md`)
-8. **같은 지적을 두 번 받으면 구조로 고친다.** 규칙 글을 늘리지 말고 검사·스크립트·시험으로 만든다.
+8. **같은 지적을 두 번 받으면 구조로 고친다.** 규칙 글을 늘리지 말고 검사·스크립트·시험으로 만든다. 예: 그래프 영향 확인 → 커밋 훅 `scripts/graph_check.sh`.
 
 ## 명령 없이 자동으로 할 때의 선 (모든 부분이 상황에 맞으면 저절로 동작한다)
 - **그냥 한다**: 읽기, 검색, 시험·빌드 실행, 재현, 화면 캡처, 그림 그리기, 작업 기록·커밋, 리뷰 보고서, 이미 있는 그래프에 질문, 설치된 분석 도구로 읽기만 하는 분석.
@@ -60,4 +60,5 @@ license: MIT (see NOTICE.md)
 - `xvfb_app.sh N WxH -- 명령` / `x.sh N click|type|key|shot …` — 가상 화면에서 앱 실행·조작·캡처
 - `render.js in.html out.png 폭 높이` — HTML/SVG 그림을 PNG로(Playwright)
 - `geom.py` — 설명 그림용 오프셋·교점 계산
-- `setup_tools.sh [--check]` — impeccable·graphify·rea 중 없는 것 설치(`--check`는 상태만)
+- `setup_tools.sh [--check]` — impeccable·graphify·rea 중 없는 것 설치 + 커밋 검사 훅 등록(`--check`는 상태만)
+- `graph_check.sh` — 커밋 검사 훅: 그래프가 있는 저장소에서 소스 3개 이상 바꾼 커밋에 `영향 범위:` 기록이 없으면 멈춤 (`references/knowledge-graph.md`)
