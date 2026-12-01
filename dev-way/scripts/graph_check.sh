@@ -14,6 +14,8 @@ CMD=$(printf '%s' "$IN" | python3 -c 'import sys,json
 try: print(json.load(sys.stdin).get("tool_input",{}).get("command",""))
 except Exception: pass' 2>/dev/null)
 case "$CMD" in *"git commit"*) ;; *) exit 0 ;; esac
+# the record line written by this same command (a changelog appended and committed in one go) counts too
+case "$CMD" in *"영향 범위:"*|*"Impact:"*) exit 0 ;; esac
 # the repository: the first "cd <dir>" of the command, else the current directory
 DIR=$(printf '%s' "$CMD" | sed -n 's/^[[:space:]]*cd[[:space:]]\{1,\}\([^&;|]*\).*/\1/p' | head -n1 | sed 's/[[:space:]]*$//; s/^"//; s/"$//')
 [ -n "$DIR" ] && [ -d "$DIR" ] || DIR=$PWD
